@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محاسبه‌گر قیمت‌گذاری GriffinX SAST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f4;--surface:#fff;--ink:#1b2a27;--muted:#5d6e6a;--line:#d5dcda;
+  --accent:#0f5c4d;--accent2:#dff1eb;--accent-ink:#fff;--warn:#a4452c;--soft:#f7faf8;
+  --shadow:0 10px 30px rgba(20,50,42,.06);color-scheme:light;
+}
+:root[data-theme="dark"]{--bg:#121917;--surface:#1b2522;--ink:#e6efec;--muted:#9db0ab;--line:#33423e;--accent:#4fc2a6;--accent2:#203b33;--accent-ink:#08201a;--warn:#f08a6b;--soft:#202c28;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Vazirmatn",Tahoma,sans-serif;line-height:1.85}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+main{max-width:980px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right)) max(56px,calc(env(safe-area-inset-bottom) + 32px)) max(16px,env(safe-area-inset-left))}
+h1{font-size:1.65rem;font-weight:800;margin:0 0 4px}
+h2{font-size:1.12rem;margin:0 0 14px;color:var(--accent)}
+h3{font-size:1rem;margin:0 0 8px}
+p{margin:0}
+.sub{color:var(--muted);margin:0 0 22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 16px;box-shadow:var(--shadow)}
+.section-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--accent2);color:var(--accent);font-weight:800;flex:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{min-width:0;margin:0 0 12px}
+label{display:block;font-weight:600;margin-bottom:4px}
+.help{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:46px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=number]{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.money-input{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+fieldset{border:0;border-top:1px solid var(--line);padding:16px 0 2px;margin:0 0 8px}
+legend{font-weight:800;color:var(--accent);padding:0 0 0 10px}
+.q{margin:0 0 14px}
+.q label{margin-bottom:3px}
+.q .help{margin-bottom:5px}
+button{font:inherit;font-weight:700;border:0;border-radius:9px;cursor:pointer;transition:transform .12s,opacity .12s}
+button:active{transform:translateY(1px)}
+.primary{width:100%;padding:14px 18px;background:var(--accent);color:var(--accent-ink);font-size:1.08rem;margin-top:6px}
+.secondary{padding:8px 12px;background:var(--accent2);color:var(--accent);font-size:.88rem}
+.remove{padding:7px 10px;background:transparent;color:var(--warn);border:1px solid var(--line);white-space:nowrap}
+.rows{display:grid;gap:10px}
+.weight-row{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:9px;align-items:end;padding:10px;background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.weight-row .field{margin:0}
+.total-share{font-weight:700;color:var(--muted);font-size:.9rem;margin-top:8px}
+.total-share strong{color:var(--ink)}
+.pill{display:inline-block;background:var(--accent2);color:var(--accent);padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:700}
+.hint{background:var(--soft);border:1px dashed var(--line);padding:11px 13px;border-radius:10px;color:var(--muted);font-size:.85rem;margin-top:10px}
+#error{color:var(--warn);font-weight:600;min-height:1.7em;margin:8px 0}
+#result{display:none}
+#result.show{display:block}
+.result-top{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.final-price{font-size:clamp(2rem,7vw,3.2rem);font-weight:800;line-height:1.25;color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.muted{color:var(--muted)}
+.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;min-width:0}
+.stat .v{font-weight:800;font-size:1.15rem;display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat .k{font-size:.8rem;color:var(--muted)}
+.bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0 2px}
+th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{font-weight:700;background:var(--soft)}
+td.numcell{font-variant-numeric:tabular-nums;white-space:nowrap}
+.table-wrap{overflow-x:auto}
+.formula{direction:ltr;text-align:center;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin:10px 0}
+.note{font-size:.82rem;color:var(--muted);margin-top:12px}
+.bad{color:var(--warn)}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+label,.help,.muted,.hint{overflow-wrap:anywhere}
+#architectureLevel{max-width:100%;border-radius:12px;line-height:1.7;padding:3px 11px}
+.formula{white-space:pre-line}
+#result{scroll-margin-top:12px}
+.table-wrap{-webkit-overflow-scrolling:touch}
+.rtable .total th{font-size:1rem}
+@media(max-width:680px){
+  main{padding:max(18px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(40px,calc(env(safe-area-inset-bottom) + 28px)) max(12px,env(safe-area-inset-left))}
+  h1{font-size:1.4rem;line-height:1.55}
+  h2{font-size:1.02rem;margin:0}
+  .sub{font-size:.92rem;margin-bottom:16px}
+  .card{padding:16px 14px;border-radius:12px;margin-bottom:12px}
+  .grid{grid-template-columns:1fr;gap:0}
+  /* 16px inputs stop iOS from zooming the page on focus */
+  input,select{font-size:16px;min-height:48px}
+  .weight-row{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px}
+  .weight-row>.field:first-child{grid-column:1/-1}
+  .weight-row select,.weight-row input{min-width:0;padding:10px 12px;font-size:16px}
+  .weight-row .remove{min-height:48px;padding:0 16px;font-size:.92rem}
+  .secondary{width:100%;min-height:46px;font-size:.95rem;margin-top:2px}
+  .primary{min-height:54px;font-size:1.02rem}
+  .result-top{grid-template-columns:1fr;gap:10px}
+  .result-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .result-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat{padding:10px}
+  .result-grid.three .stat{padding:10px 8px}
+  .result-grid.three .stat .v{font-size:1rem}
+  .formula{font-size:.84rem;padding:10px}
+  /* tables become stacked cards */
+  .table-wrap{overflow:visible}
+  .rtable,.rtable tbody{display:block;width:100%}
+  .rtable tr.hrow{display:none}
+  .rtable tr{display:block;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:2px 12px;margin:0 0 8px}
+  .rtable td{display:grid;grid-template-columns:minmax(78px,36%) minmax(0,1fr);gap:8px;border:0;padding:6px 0;white-space:normal;overflow-wrap:anywhere}
+  .rtable td.numcell{white-space:normal}
+  .rtable td::before{content:attr(data-label);color:var(--muted);font-size:.8rem;font-weight:600}
+  .rtable td:first-child{display:block;font-weight:700;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:2px}
+  .rtable td:first-child::before{content:none}
+  .rtable tr.total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px;background:var(--accent2);border-color:transparent}
+  .rtable tr.total th{background:transparent;border:0;padding:0;white-space:normal;overflow-wrap:anywhere}
+  .rtable tr.total th:last-child{display:none}
+}
+@media(max-width:340px){
+  h1{font-size:1.28rem}
+  .result-grid:not(.three){grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>محاسبه‌گر قیمت‌گذاری GriffinX</h1>
+  <p class="sub">برآورد قیمت خدمت تحلیل سورس کد (SAST) بر اساس حجم کد، ساختار فایل، زبان، فریم‌ورک و پیچیدگی معماری.</p>
+
+  <section class="card">
+    <div class="section-head"><span class="num">۱</span><h2>اندازه پروژه و مبنای قیمت</h2></div>
+    <div class="grid">
+      <div class="field">
+        <label for="loc">تعداد خطوط کد قابل تحلیل (LOC)</label>
+        <input id="loc" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 100,000" required>
+        <span class="help">برآورد مشتری؛ خطوط خالی، کامنت، کد تولیدشده و کتابخانه‌های ثالث در محاسبه نهایی حذف می‌شوند.</span>
+      </div>
+      <div class="field">
+        <label for="files">تعداد فایل‌های کد</label>
+        <input id="files" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 300" required>
+        <span class="help">فقط فایل‌های منبع و فایل‌های مرتبط با تحلیل را تخمین بزنید.</span>
+      </div>
+      <div class="field">
+        <label for="base">هزینه پایه هر پروژه (تومان)</label>
+        <input id="base" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="100,000,000">
+        <span class="help">هزینه ثابت پذیرش پروژه، آماده‌سازی و تحویل گزارش.</span>
+      </div>
+      <div class="field">
+        <label for="rate">نرخ هر ۱۰۰۰ LOC (تومان)</label>
+        <input id="rate" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="300,000">
+        <span class="help">نرخ پایه قابل تنظیم؛ مقدار فعلی صرفاً فرض نمونه برای شبیه‌سازی است.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><span class="num">۲</span><h2>ترکیب زبان‌های برنامه‌نویسی</h2></div>
+    <p class="muted">سهم هر زبان از کل LOC را وارد کنید. مجموع سهم‌ها باید ۱۰۰٪ باشد.</p>
+    <div id="languageRows" class="rows" style="margin-top:12px"></div>
+    <button class="secondary" type="button" id="addLanguage">+ افزودن زبان</button>
+    <div class="total-share" id="languageTotal">مجموع سهم: <strong>۱۰۰٪</strong></div>
+    <div class="hint">ضریب زبان پروژه از میانگین وزنی ضرایب زبان‌ها بر اساس سهم LOC محاسبه می‌شود. زبان‌های پشتیبانی‌نشده باید پیش از ارائه پیشنهاد قیمت بررسی شوند.</div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><span class="num">۳</span><h2>ترکیب فریم‌ورک‌ها و فناوری‌ها</h2></div>
+    <p class="muted">سهم هر فریم‌ورک از کل LOC را تخمین بزنید. برای پروژه بدون فریم‌ورک، گزینه مربوطه را انتخاب کنید.</p>
+    <div id="frameworkRows" class="rows" style="margin-top:12px"></div>
+    <button class="secondary" type="button" id="addFramework">+ افزودن فریم‌ورک</button>
+    <div class="total-share" id="frameworkTotal">مجموع سهم: <strong>۱۰۰٪</strong></div>
+    <div class="hint">ضریب فریم‌ورک نیز میانگین وزنی است. در پروژه‌هایی که چند فناوری دارند، سهم تقریبی LOC هر فناوری را جداگانه وارد کنید.</div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><span class="num">۴</span><h2>پیچیدگی معماری و ریسک نرم‌افزار</h2></div>
+    <p class="muted">این بخش همان پرسشنامه فایل اولیه است. پاسخ‌ها را بر اساس اطلاعاتی که مشتری در جلسه فروش اعلام می‌کند انتخاب کنید.</p>
+    <div id="architectureQuestions"></div>
+    <div class="hint">خروجی KA بین ۱ تا ۴ محاسبه می‌شود و به‌عنوان ضریب معماری در فرمول قیمت استفاده خواهد شد.</div>
+  </section>
+
+  <p id="error" role="alert"></p>
+  <button type="button" class="primary" id="calculate">محاسبه قیمت نهایی و نمایش ریز محاسبات</button>
+
+  <section id="result" class="card" aria-live="polite">
+    <div class="result-top">
+      <div>
+        <p class="muted">قیمت پیشنهادی خدمت GriffinX SAST</p>
+        <div class="final-price" id="finalPrice">—</div>
+        <p class="muted">تومان</p>
+      </div>
+      <div>
+        <span class="pill" id="architectureLevel">سطح معماری</span>
+        <p class="note">این برآورد بر اساس اطلاعات اعلام‌شده پیش از دریافت ZIP است.</p>
+      </div>
+    </div>
+
+    <div class="result-grid">
+      <div class="stat"><span class="k">ضریب زبان (K_L)</span><span class="v" id="outKL">—</span></div>
+      <div class="stat"><span class="k">ضریب فریم‌ورک (K_FW)</span><span class="v" id="outKFW">—</span></div>
+      <div class="stat"><span class="k">ضریب ساختار فایل (K_F)</span><span class="v" id="outKF">—</span></div>
+      <div class="stat"><span class="k">ضریب معماری (K_A)</span><span class="v" id="outKA">—</span></div>
+      <div class="stat"><span class="k">میانگین LOC در هر فایل</span><span class="v" id="outAvg">—</span></div>
+      <div class="stat"><span class="k">ضریب ترکیبی</span><span class="v" id="outCombined">—</span></div>
+    </div>
+
+    <h3>ریز محاسبات حجم و ساختار فایل</h3>
+    <div class="table-wrap"><table class="rtable">
+      <tr class="hrow"><th>شاخص</th><th>مقدار</th><th>توضیح</th></tr>
+      <tr><td>LOC</td><td class="numcell" id="detailLOC"></td><td>حجم کد قابل تحلیل اعلام‌شده</td></tr>
+      <tr><td>تعداد فایل</td><td class="numcell" id="detailFiles"></td><td>تعداد فایل‌های منبع اعلام‌شده</td></tr>
+      <tr><td>میانگین LOC/File</td><td class="numcell" id="detailAvg"></td><td>LOC تقسیم بر تعداد فایل‌ها</td></tr>
+      <tr><td>ضریب ساختار فایل (K_F)</td><td class="numcell" id="detailKF"></td><td id="fileReason"></td></tr>
+    </table></div>
+
+    <h3 style="margin-top:20px">ریز محاسبه ضریب زبان (K_L)</h3>
+    <div class="table-wrap"><table class="rtable" id="languageBreakdown">
+      <tr class="hrow"><th>زبان</th><th>سهم LOC</th><th>ضریب زبان</th><th>سهم در K_L</th></tr>
+    </table></div>
+
+    <h3 style="margin-top:20px">ریز محاسبه ضریب فریم‌ورک (K_FW)</h3>
+    <div class="table-wrap"><table class="rtable" id="frameworkBreakdown">
+      <tr class="hrow"><th>فریم‌ورک</th><th>سهم LOC</th><th>ضریب فریم‌ورک</th><th>سهم در K_FW</th></tr>
+    </table></div>
+
+    <h3 style="margin-top:20px">ریز نمرات پیچیدگی معماری (KA)</h3>
+    <div class="result-grid three">
+      <div class="stat"><span class="k">اندازه (A) · وزن ۴۰٪</span><span class="v" id="outA">—</span></div>
+      <div class="stat"><span class="k">ریسک (B) · وزن ۴۵٪</span><span class="v" id="outB">—</span></div>
+      <div class="stat"><span class="k">عملیات (C) · وزن ۱۵٪</span><span class="v" id="outC">—</span></div>
+    </div>
+    <div class="table-wrap"><table class="rtable" id="architectureBreakdown">
+      <tr class="hrow"><th>سؤال</th><th>پاسخ انتخاب‌شده</th><th>ضریب پاسخ</th><th>امتیاز نرمال‌شده</th></tr>
+    </table></div>
+    <div class="hint" id="architectureFormula"></div>
+
+    <h3 style="margin-top:20px">محاسبه نهایی قیمت</h3>
+    <div class="formula" id="priceFormula"></div>
+    <div class="table-wrap"><table class="rtable">
+      <tr class="hrow"><th>جزء فرمول</th><th>مقدار</th><th>توضیح</th></tr>
+      <tr><td>هزینه پایه (P₀)</td><td class="numcell" id="detailBase"></td><td>هزینه ثابت هر پروژه</td></tr>
+      <tr><td>LOC / ۱۰۰۰</td><td class="numcell" id="detailKLOC"></td><td>تعداد واحدهای هزارخطی</td></tr>
+      <tr><td>نرخ هر ۱۰۰۰ LOC (R)</td><td class="numcell" id="detailRate"></td><td>نرخ پایه هر واحد</td></tr>
+      <tr><td>ضریب زبان (K_L)</td><td class="numcell" id="detailLangCoef"></td><td>میانگین وزنی ضرایب زبان‌ها بر اساس سهم LOC</td></tr>
+      <tr><td>ضریب فریم‌ورک (K_FW)</td><td class="numcell" id="detailFWCoef"></td><td>میانگین وزنی ضرایب فریم‌ورک‌ها بر اساس سهم LOC</td></tr>
+      <tr><td>ضریب ساختار فایل (K_F)</td><td class="numcell" id="detailFileCoef"></td><td>بر اساس میانگین LOC در هر فایل</td></tr>
+      <tr><td>ضریب معماری (K_A)</td><td class="numcell" id="detailArchCoef"></td><td>خروجی پرسشنامه معماری</td></tr>
+      <tr class="total"><th>قیمت نهایی</th><th class="numcell" id="detailFinal"></th><th>تومان</th></tr>
+    </table></div>
+    <p class="note">پس از دریافت ZIP، تعداد خطوط کد، تعداد فایل‌ها، زبان‌ها و فریم‌ورک‌های واقعی استخراج می‌شوند و در صورت اختلاف مؤثر با برآورد اولیه، قیمت پیش از شروع تحلیل بازبینی خواهد شد.</p>
+  </section>
+</main>
+<script>
+(function(){
+'use strict';
+const LANGUAGES = [
+  {group:'دسته ۱ · ضریب ۱',coef:1,items:['Java','C#','Go','Kotlin','Terraform','Dockerfile','YAML']},
+  {group:'دسته ۲ · ضریب ۱٫۲',coef:1.2,items:['TypeScript','Swift','Rust','Dart','VB.NET']},
+  {group:'دسته ۳ · ضریب ۱٫۵',coef:1.5,items:['Python','JavaScript','PHP','Ruby']},
+  {group:'دسته ۴ · ضریب ۲',coef:2,items:['C','C++','Objective-C','Scala','Perl','Groovy','Shell']},
+  {group:'دسته ۵ · ضریب ۳',coef:3,items:['COBOL','PL/I','ABAP','RPG','PL/SQL','T-SQL','Fortran','Ada','Delphi','VB6','PowerBuilder','Natural','Assembly']}
+];
+const FRAMEWORKS = [
+  {group:'دسته ۱ · ضریب ۱',coef:1,items:['بدون فریم‌ورک / کتابخانه ساده','Flask','Gin','Echo','Servlet خام']},
+  {group:'دسته ۲ · ضریب ۱٫۲',coef:1.2,items:['Spring Boot','ASP.NET Core','Django','Express','Laravel']},
+  {group:'دسته ۳ · ضریب ۱٫۵',coef:1.5,items:['React','Angular','Vue','Next.js','Rails','Symfony','Struts','JSF','Android','iOS']},
+  {group:'دسته ۴ · ضریب ۲',coef:2,items:['React Native','Flutter','Xamarin','Electron','GraphQL','Serverless','Microservices + Message Broker','Salesforce Apex']},
+  {group:'دسته ۵ · ضریب ۳',coef:3,items:['SAP Fiori','Oracle Forms','Oracle ADF','CICS','Siebel','Lotus','فریم‌ورک اختصاصی داخلی']}
+];
+const QUESTIONS = [
+ {g:'A',t:'تعداد وب‌سرویس (API)',h:'حدوداً چند وب‌سرویس دارد؟',max:1.0,o:[['تا ۱۰',1.0],['۱۱ تا ۵۰',1.2],['۵۱ تا ۲۰۰',1.5],['بیشتر از ۲۰۰',2.0]]},
+ {g:'A',t:'تعداد برنامه یا سامانه',h:'چند برنامهٔ جدا باید بررسی شود؟ (مثلاً پنل ادمین، اپ موبایل، پورتال مشتری = ۳)',max:0.5,o:[['۱',1.0],['۲ تا ۳',1.1],['۴ تا ۱۰',1.3],['بیشتر از ۱۰',1.5]]},
+ {g:'A',t:'تعداد کاربران فعال',h:'',max:0.3,o:[['زیر ۱٬۰۰۰',1.0],['۱٬۰۰۰ تا ۱۰۰٬۰۰۰',1.1],['۱۰۰٬۰۰۰ تا ۱٬۰۰۰٬۰۰۰',1.2],['بیشتر از ۱٬۰۰۰٬۰۰۰',1.3]]},
+ {g:'B',t:'چه کسانی به آن دسترسی دارند؟',h:'',max:0.2,o:[['فقط کارمندان داخل سازمان',1.0],['شرکا و سازمان‌های همکار',1.1],['عموم مردم از اینترنت',1.2]]},
+ {g:'B',t:'چه نوع اطلاعاتی را نگه می‌دارد؟',h:'بالاترین مورد را انتخاب کنید.',max:1.0,o:[['اطلاعات عمومی یا غیرحساس',1.0],['اطلاعات شخصی مشتریان (نام، تلفن، آدرس)',1.2],['اطلاعات مالی، پرداخت یا سلامت',1.5],['اطلاعات محرمانهٔ ملی یا زیرساخت حیاتی',2.0]]},
+ {g:'B',t:'اگر یک ساعت از کار بیفتد یا هک شود چه می‌شود؟',h:'',max:1.0,o:[['اتفاق خاصی نمی‌افتد',1.0],['کار چند نفر یا یک واحد می‌خوابد',1.2],['ضرر مالی یا شکایت مشتری دارد',1.5],['خسارت جدی مالی، قانونی یا جانی',2.0]]},
+ {g:'B',t:'آیا الزام قانونی یا استاندارد دارید؟',h:'مثل بانک مرکزی، افتا، PCI یا ISO',max:0.2,o:[['خیر',1.0],['یک استاندارد',1.1],['چند استاندارد یا ممیزی رسمی',1.2]]},
+ {g:'C',t:'هر چند وقت یک بار اسکن شود؟',h:'',max:0.2,o:[['یک بار یا سالی چند بار',1.0],['ماهانه',1.1],['با هر تغییر کد (خودکار)',1.2]]},
+ {g:'C',t:'نرم‌افزار قدیمی است یا جدید؟',h:'',max:0.3,o:[['کمتر از ۳ سال',1.0],['۳ تا ۸ سال',1.1],['بیشتر از ۸ سال یا چند بار دست‌به‌دست شده',1.3]]}
+];
+const GROUPS={A:'اندازه پروژه',B:'حساسیت و ریسک',C:'عملیات و قدمت'};
+const fa=(n,d=2)=>Number(n).toLocaleString('fa-IR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const intfa=n=>Math.round(Number(n)).toLocaleString('fa-IR');
+const money=n=>Math.round(n).toLocaleString('fa-IR')+' تومان';
+const $=id=>document.getElementById(id);
+
+function makeWeightedRow(containerId, data, kind){
+  const container=$(containerId); const index=container.children.length;
+  const row=document.createElement('div'); row.className='weight-row'; row.dataset.kind=kind;
+  const select=document.createElement('select'); select.setAttribute('aria-label',kind==='language'?'زبان برنامه‌نویسی':'فریم‌ورک');
+  const first=document.createElement('option'); first.value=''; first.textContent='انتخاب کنید'; select.appendChild(first);
+  data.forEach(group=>{
+    const og=document.createElement('optgroup');og.label=group.group;
+    group.items.forEach(name=>{const op=document.createElement('option');op.value=String(group.coef);op.textContent=name+' · ضریب '+fa(group.coef,1);op.dataset.name=name;og.appendChild(op)});
+    select.appendChild(og);
+  });
+  const field=document.createElement('div');field.className='field';
+  const label=document.createElement('label');label.textContent=kind==='language'?'زبان برنامه‌نویسی':'فریم‌ورک / فناوری';
+  field.append(label,select);
+  const shareField=document.createElement('div');shareField.className='field';
+  const shareLabel=document.createElement('label');shareLabel.textContent='سهم LOC (%)';
+  const share=document.createElement('input');share.type='number';share.min='0';share.max='100';share.step='0.1';share.value=index===0?'100':'0';share.className='share-input';share.inputMode='decimal';share.setAttribute('aria-label','سهم از کل خطوط کد به درصد');
+  shareField.append(shareLabel,share);
+  const remove=document.createElement('button');remove.type='button';remove.className='remove';remove.textContent='حذف';remove.setAttribute('aria-label','حذف ردیف');
+  remove.addEventListener('click',()=>{if(container.children.length<=1){select.value='';share.value='100'}else row.remove();updateShare(kind)});
+  select.addEventListener('change',()=>updateShare(kind));share.addEventListener('input',()=>updateShare(kind));
+  row.append(field,shareField,remove);container.appendChild(row);updateShare(kind);
+}
+function updateShare(kind){
+  const id=kind==='language'?'languageRows':'frameworkRows';
+  const total=[...$(id).querySelectorAll('.share-input')].reduce((s,x)=>s+(Number(x.value)||0),0);
+  $(kind==='language'?'languageTotal':'frameworkTotal').innerHTML='مجموع سهم: <strong>'+fa(total,1)+'٪</strong>'+(Math.abs(total-100)>0.05?' <span class="bad">(باید ۱۰۰٪ باشد)</span>':' <span class="pill">تکمیل</span>');
+}
+$('addLanguage').addEventListener('click',()=>makeWeightedRow('languageRows',LANGUAGES,'language'));
+$('addFramework').addEventListener('click',()=>makeWeightedRow('frameworkRows',FRAMEWORKS,'framework'));
+makeWeightedRow('languageRows',LANGUAGES,'language');
+makeWeightedRow('frameworkRows',FRAMEWORKS,'framework');
+
+// Render original architecture questionnaire and keep its weighting/formula intact.
+let lastGroup='';const qRoot=$('architectureQuestions');
+QUESTIONS.forEach((q,i)=>{
+  if(q.g!==lastGroup){const fs=document.createElement('fieldset');fs.id='group'+q.g;const lg=document.createElement('legend');lg.textContent=GROUPS[q.g];fs.appendChild(lg);qRoot.appendChild(fs);lastGroup=q.g;}
+  const box=document.createElement('div');box.className='q';
+  const label=document.createElement('label');label.htmlFor='archq'+i;label.textContent=(i+1).toLocaleString('fa-IR')+'. '+q.t;box.appendChild(label);
+  if(q.h){const help=document.createElement('span');help.className='help';help.textContent=q.h;box.appendChild(help)}
+  const sel=document.createElement('select');sel.id='archq'+i;sel.innerHTML='<option value="">انتخاب کنید</option>';
+  q.o.forEach((o,j)=>{const op=document.createElement('option');op.value=String(o[1]);op.textContent=o[0]+' (×'+fa(o[1],1)+')';op.dataset.answer=o[0];sel.appendChild(op)});
+  box.appendChild(sel);$('group'+q.g).appendChild(box);
+});
+
+function readWeighted(kind){
+  const id=kind==='language'?'languageRows':'frameworkRows';
+  const rows=[...$(id).querySelectorAll('.weight-row')];let sumShare=0,coef=0,items=[];
+  for(const row of rows){
+    const sel=row.querySelector('select'),shareInput=row.querySelector('.share-input');
+    const share=Number(shareInput.value);
+    if(!sel.value)throw new Error('لطفاً '+(kind==='language'?'زبان':'فریم‌ورک')+' هر ردیف را انتخاب کنید.');
+    if(!Number.isFinite(share)||share<0||share>100)throw new Error('سهم هر زبان و فریم‌ورک باید بین صفر تا ۱۰۰ درصد باشد.');
+    const selected=sel.options[sel.selectedIndex];const name=selected.dataset.name;
+    const c=Number(sel.value);sumShare+=share;coef+=(share/100)*c;
+    items.push({name,share,coef:c,contribution:(share/100)*c});
+  }
+  if(Math.abs(sumShare-100)>0.05)throw new Error('مجموع سهم '+(kind==='language'?'زبان‌ها':'فریم‌ورک‌ها')+' باید دقیقاً ۱۰۰٪ باشد. مقدار فعلی: '+fa(sumShare,1)+'٪');
+  return {coef,items};
+}
+function readArchitecture(){
+  const sums={A:0,B:0,C:0},maxs={A:0,B:0,C:0},responses=[];
+  QUESTIONS.forEach((q,i)=>{
+    const sel=$('archq'+i);if(!sel.value)throw new Error('به سؤال معماری شماره '+(i+1).toLocaleString('fa-IR')+' پاسخ داده نشده است.');
+    const v=Number(sel.value);sums[q.g]+=v-1;maxs[q.g]+=q.max;
+    responses.push({question:q.t,answer:sel.options[sel.selectedIndex].dataset.answer,coef:v,score:(v-1)/q.max,group:q.g});
+  });
+  const A=sums.A/maxs.A,B=sums.B/maxs.B,C=sums.C/maxs.C;
+  const P=Math.min(1,Math.max(0,.40*A+.45*B+.15*C));
+  const KA=Math.min(4,Math.max(1,1+3*Math.pow(P,1.2)));
+  const level=P<.2?'بسیار ساده':P<.4?'ساده':P<.6?'متوسط':P<.8?'پیچیده':'بسیار پیچیده';
+  return {A,B,C,P,KA,level,responses};
+}
+function getFileFactor(avg){
+  if(avg<20||avg>5000)return {coef:1.2,reason:'میانگین کمتر از ۲۰ یا بیشتر از ۵۰۰۰ خط در هر فایل؛ احتمال سربار ساختاری یا فایل‌های بسیار بزرگ.'};
+  if(avg<50||avg>1000)return {coef:1.1,reason:'میانگین ۲۰ تا ۵۰ یا ۱۰۰۰ تا ۵۰۰۰ خط در هر فایل؛ کمی دور از بازه متعارف مدل.'};
+  return {coef:1,reason:'میانگین ۵۰ تا ۱۰۰۰ خط در هر فایل؛ بازه مرجع این مدل.'};
+}
+function appendBreakdown(tableId,items){
+  const table=$(tableId);while(table.rows.length>1)table.deleteRow(1);
+  items.forEach(item=>{const tr=table.insertRow();[item.name,fa(item.share,1)+'٪',fa(item.coef,2),fa(item.contribution,3)].forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;if(i>0)td.className='numcell'})});
+}
+function labelTables(){
+  document.querySelectorAll('table.rtable').forEach(t=>{
+    const heads=[...t.rows[0].cells].map(c=>c.textContent.trim());
+    [...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(heads[i])c.dataset.label=heads[i]}));
+  });
+}
+function calculate(){
+  $('error').textContent='';
+  try{
+    const loc=readNum('loc'),files=readNum('files'),base=readNum('base'),rate=readNum('rate');
+    if(!Number.isFinite(loc)||loc<=0||!Number.isInteger(loc))throw new Error('تعداد LOC باید یک عدد صحیح بزرگ‌تر از صفر باشد.');
+    if(!Number.isFinite(files)||files<=0||!Number.isInteger(files))throw new Error('تعداد فایل باید یک عدد صحیح بزرگ‌تر از صفر باشد.');
+    if(!Number.isFinite(base)||base<0||!Number.isFinite(rate)||rate<0)throw new Error('هزینه پایه و نرخ هر ۱۰۰۰ LOC نمی‌توانند منفی باشند.');
+    const lang=readWeighted('language'),fw=readWeighted('framework'),arch=readArchitecture();
+    const avg=loc/files,fileFactor=getFileFactor(avg);
+    const kloc=loc/1000;
+    const combined=lang.coef*fw.coef*fileFactor.coef*arch.KA;
+    const final=base+kloc*rate*combined;
+
+    $('finalPrice').textContent=intfa(final);
+    $('architectureLevel').textContent='معماری خام: '+arch.level+' · KA = '+fa(arch.KA,2);
+    $('outKL').textContent=fa(lang.coef,3);$('outKFW').textContent=fa(fw.coef,3);$('outKF').textContent=fa(fileFactor.coef,2);$('outKA').textContent=fa(arch.KA,2);
+    $('outAvg').textContent=intfa(avg);$('outCombined').textContent=fa(combined,3);
+
+    $('detailLOC').textContent=intfa(loc);$('detailFiles').textContent=intfa(files);$('detailAvg').textContent=fa(avg,1);$('detailKF').textContent=fa(fileFactor.coef,2);$('fileReason').textContent=fileFactor.reason;
+    appendBreakdown('languageBreakdown',lang.items);appendBreakdown('frameworkBreakdown',fw.items);
+    $('outA').textContent=fa(arch.A,3);$('outB').textContent=fa(arch.B,3);$('outC').textContent=fa(arch.C,3);
+    const at=$('architectureBreakdown');while(at.rows.length>1)at.deleteRow(1);
+    arch.responses.forEach((r,i)=>{const tr=at.insertRow();[String(i+1).toLocaleString('fa-IR')+'. '+r.question,r.answer,'×'+fa(r.coef,1),fa(r.score,3)].forEach((v,j)=>{const td=tr.insertCell();td.textContent=v;if(j>1)td.className='numcell'})});
+    $('architectureFormula').textContent='P = ۰٫۴۰ × A + ۰٫۴۵ × B + ۰٫۱۵ × C = '+fa(arch.P,3)+' ؛ سپس KA = ۱ + ۳ × P به توان ۱٫۲ = '+fa(arch.KA,3)+' (در بازه ۱ تا ۴).';
+
+    $('detailBase').textContent=money(base);$('detailKLOC').textContent=fa(kloc,2);$('detailRate').textContent=money(rate);
+    $('detailLangCoef').textContent=fa(lang.coef,3);
+    $('detailFWCoef').textContent=fa(fw.coef,3);
+    $('detailFileCoef').textContent=fa(fileFactor.coef,2);
+    $('detailArchCoef').textContent=fa(arch.KA,3);
+    $('detailFinal').textContent=money(final);
+    $('priceFormula').textContent='قیمت نهایی = P₀ + (LOC ÷ ۱۰۰۰) × R × K_L × K_FW × K_F × K_A\n'+
+      '= '+money(final);
+    labelTables();$('result').classList.add('show');$('result').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  }catch(e){$('error').textContent=e.message;$('result').classList.remove('show');}
+}
+
+// Live thousands-separator formatting for price/number inputs.
+const PERSIAN_DIGITS='۰۱۲۳۴۵۶۷۸۹',ARABIC_DIGITS='٠١٢٣٤٥٦٧٨٩';
+function cleanDigits(str){
+  return String(str).replace(/[۰-۹]/g,d=>PERSIAN_DIGITS.indexOf(d)).replace(/[٠-٩]/g,d=>ARABIC_DIGITS.indexOf(d)).replace(/\D/g,'');
+}
+function formatGrouped(digits){return digits.replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function readNum(id){const d=cleanDigits($(id).value);return d===''?NaN:Number(d)}
+function attachMoneyFormat(input){
+  const apply=()=>{
+    const old=input.value,caret=input.selectionStart??old.length;
+    const digitsBeforeCaret=cleanDigits(old.slice(0,caret)).length;
+    const formatted=formatGrouped(cleanDigits(old));
+    if(formatted===old)return;
+    input.value=formatted;
+    let pos=0,seen=0;
+    while(pos<formatted.length&&seen<digitsBeforeCaret){if(formatted[pos]!==',')seen++;pos++}
+    try{input.setSelectionRange(pos,pos)}catch(e){}
+  };
+  // Mobile keyboards often type via "composition", which can make a single input-time update get ignored; re-apply at several moments.
+  const later=()=>{requestAnimationFrame(apply);setTimeout(apply,80)};
+  input.addEventListener('input',()=>{apply();later()});
+  input.addEventListener('compositionend',()=>{apply();later()});
+  input.addEventListener('keyup',apply);
+  input.addEventListener('change',apply);
+  input.addEventListener('blur',apply);
+  input.addEventListener('paste',()=>setTimeout(apply,0));
+  apply();
+}
+document.querySelectorAll('.money-input').forEach(attachMoneyFormat);
+$('calculate').addEventListener('click',calculate);
+})();
+</script>
+</body>
+</html>
