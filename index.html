@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>محاسبه‌گر قیمت‌گذاری GriffinX SAST</title>
+<title>سامانه قیمت‌گذاری خدمات GriffinX</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -118,10 +118,98 @@ label,.help,.muted,.hint{overflow-wrap:anywhere}
   h1{font-size:1.28rem}
   .result-grid:not(.three){grid-template-columns:1fr}
 }
+
+/* Product selection landing page */
+[hidden]{display:none!important}
+.selector-main{max-width:1120px;padding-top:46px;padding-bottom:70px}
+.selector-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:54px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.04rem;letter-spacing:-.2px}
+.brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 18px rgba(15,92,77,.18)}
+.brand-mark svg{width:24px;height:24px}
+.top-caption{font-size:.84rem;color:var(--muted)}
+.selector-hero{text-align:center;max-width:760px;margin:0 auto 34px}
+.selector-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);font-weight:700;font-size:.8rem;margin-bottom:15px}
+.selector-hero h1{font-size:clamp(1.7rem,4vw,2.35rem);line-height:1.55;margin-bottom:9px}
+.selector-hero p{color:var(--muted);font-size:1rem}
+.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-top:30px}
+.product-card{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:right;min-width:0;min-height:258px;padding:22px 21px 19px;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);color:var(--ink);cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s}
+.product-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 14px 32px rgba(20,50,42,.10)}
+.product-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.product-icon{width:51px;height:51px;display:grid;place-items:center;border-radius:14px;background:var(--accent2);color:var(--accent);margin-bottom:20px}
+.product-icon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.product-name{font-size:1.08rem;font-weight:800;line-height:1.55;direction:ltr;text-align:right;margin-bottom:8px;overflow-wrap:anywhere}
+.product-desc{color:var(--muted);font-size:.88rem;line-height:1.9;flex:1}
+.product-action{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:17px;margin-top:18px;border-top:1px solid var(--line);color:var(--accent);font-weight:800;font-size:.88rem}
+.product-arrow{font-size:1.25rem;line-height:1}
+.selector-hint{margin:23px auto 0;max-width:780px;padding:13px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:.86rem;text-align:center;background:var(--soft)}
+.selector-notice{display:none;margin:20px auto 0;max-width:780px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--accent2);color:var(--ink);text-align:center}
+.selector-notice.show{display:block}
+.sast-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+.sast-toolbar .back-button{padding:9px 13px;background:var(--accent2);color:var(--accent);border:1px solid var(--line);font-size:.88rem}
+.sast-toolbar .selected-product{color:var(--muted);font-size:.83rem}
+.selector-footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:48px}
+@media(max-width:800px){.product-grid{grid-template-columns:1fr;gap:12px}.product-card{min-height:0;padding:18px}.product-icon{margin-bottom:12px}.selector-topbar{margin-bottom:38px}.selector-main{padding-top:25px}}
+@media(max-width:480px){.selector-topbar{align-items:flex-start}.top-caption{max-width:120px;text-align:left;font-size:.75rem}.selector-hero p{font-size:.92rem}.product-card{border-radius:13px}.sast-toolbar{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
-<main>
+<main id="selectorPage" class="selector-main">
+  <div class="selector-topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 19 5.6v5.7c0 4.7-2.8 8-7 9.9-4.2-1.9-7-5.2-7-9.9V5.6l7-2.8Z"/><path d="m8.7 12.1 2.1 2.1 4.6-4.8"/></svg>
+      </span>
+      <span>GriffinX <span style="color:var(--muted);font-weight:500">| Pricing</span></span>
+    </div>
+    <span class="top-caption">سامانه برآورد و محاسبه تعرفه خدمات</span>
+  </div>
+
+  <section class="selector-hero">
+    <span class="selector-eyebrow">انتخاب خدمت</span>
+    <h1>کدام زیرمحصول GriffinX را می‌خواهید قیمت‌گذاری کنید؟</h1>
+    <p>کارشناس گرامی، ابتدا نوع خدمت موردنظر را انتخاب کنید تا وارد فرم محاسبه تعرفه همان زیرمحصول شوید.</p>
+  </section>
+
+  <section class="product-grid" aria-label="انتخاب زیرمحصول">
+    <button type="button" class="product-card" data-product="reverse">
+      <span class="product-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"/><path d="M3 3h18v18H3z" opacity=".18"/></svg>
+      </span>
+      <span class="product-name">Intelligent Reverse Engineering</span>
+      <span class="product-desc">تحلیل هوشمند نرم‌افزار و مهندسی معکوس برای بررسی ساختار، عملکرد و رفتار فایل‌ها.</span>
+      <span class="product-action"><span>انتخاب زیرمحصول</span><span class="product-arrow" aria-hidden="true">←</span></span>
+    </button>
+
+    <button type="button" class="product-card" data-product="pentest">
+      <span class="product-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3 19 6v5.4c0 4.3-2.5 7.5-7 9.6-4.5-2.1-7-5.3-7-9.6V6l7-3Z"/><path d="m9 12 2 2 4-4M7.5 6.8l9 0"/></svg>
+      </span>
+      <span class="product-name">Penetration Test</span>
+      <span class="product-desc">ارزیابی امنیتی و آزمون نفوذ برای شناسایی مسیرهای قابل سوءاستفاده و سنجش سطح امنیت سامانه.</span>
+      <span class="product-action"><span>انتخاب زیرمحصول</span><span class="product-arrow" aria-hidden="true">←</span></span>
+    </button>
+
+    <button type="button" class="product-card" data-product="sast">
+      <span class="product-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/><path d="M3 3h18v18H3z" opacity=".18"/></svg>
+      </span>
+      <span class="product-name">WhiteBox Testing (SAST)</span>
+      <span class="product-desc">تحلیل ایستای سورس‌کد برای برآورد پیچیدگی، حجم کد، فناوری‌ها و تعرفه خدمت SAST.</span>
+      <span class="product-action"><span>ورود به محاسبه‌گر SAST</span><span class="product-arrow" aria-hidden="true">←</span></span>
+    </button>
+  </section>
+
+  <div id="selectorNotice" class="selector-notice" role="status" aria-live="polite"></div>
+  <p class="selector-hint">برای شروع، یکی از سه زیرمحصول بالا را انتخاب کنید. محاسبه‌گر تعرفه WhiteBox Testing (SAST) در حال حاضر فعال است.</p>
+  <footer class="selector-footer">GriffinX · سامانه محاسبه تعرفه خدمات</footer>
+</main>
+
+<main id="sastPage" hidden>
+  <div class="sast-toolbar">
+    <button type="button" class="back-button" id="backToProducts">→ بازگشت به انتخاب زیرمحصول</button>
+    <span class="selected-product">زیرمحصول انتخاب‌شده: WhiteBox Testing (SAST)</span>
+  </div>
   <h1>محاسبه‌گر قیمت‌گذاری GriffinX</h1>
   <p class="sub">برآورد قیمت خدمت تحلیل سورس کد (SAST) بر اساس حجم کد، ساختار فایل، زبان، فریم‌ورک و پیچیدگی معماری.</p>
 
@@ -437,5 +525,44 @@ document.querySelectorAll('.money-input').forEach(attachMoneyFormat);
 $('calculate').addEventListener('click',calculate);
 })();
 </script>
+
+<script>
+(function(){
+  'use strict';
+  const selector = document.getElementById('selectorPage');
+  const sast = document.getElementById('sastPage');
+  const notice = document.getElementById('selectorNotice');
+  const cards = document.querySelectorAll('[data-product]');
+
+  function showSelector(){
+    sast.hidden = true;
+    selector.hidden = false;
+    notice.classList.remove('show');
+    window.scrollTo({top:0, behavior:'auto'});
+  }
+
+  function showSast(){
+    selector.hidden = true;
+    sast.hidden = false;
+    window.scrollTo({top:0, behavior:'auto'});
+  }
+
+  cards.forEach(function(card){
+    card.addEventListener('click', function(){
+      const product = card.dataset.product;
+      if(product === 'sast'){
+        showSast();
+        return;
+      }
+      const name = product === 'reverse' ? 'Intelligent Reverse Engineering' : 'Penetration Test';
+      notice.textContent = 'زیرمحصول «' + name + '» انتخاب شد؛ محاسبه‌گر تعرفه این خدمت هنوز به این صفحه اضافه نشده است.';
+      notice.classList.add('show');
+    });
+  });
+
+  document.getElementById('backToProducts').addEventListener('click', showSelector);
+})();
+</script>
+
 </body>
 </html>
